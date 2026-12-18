@@ -20,7 +20,7 @@ Drop a script PDF on the window (or the Dock icon, or File → Open). Then:
 - **Pages**: every page with its score. Red pages are under the review threshold (70 by default, set in Settings). Open a page to see the scan with each line coloured by what it was read as, the problems found, and the page's Fountain, which you can edit.
 - **Cast**: every character with their number of cues and pages. Possible misspellings and duplicates are listed first: Merge or mark them Different people. Rename any character from the table.
 - **Fountain**: the whole file as it will be exported. Export with ⌘E; you're warned first if names are still unchecked.
-- **AI for hard pages**: add an Anthropic or Google API key in Settings (kept in your Keychain). Then use Re-read with AI on a page, or the toolbar button for every page under the threshold. Only those page images are sent. Any page can be reverted.
+- **AI for hard pages**: add an Anthropic, OpenAI or Google API key in Settings (kept in your Keychain). Then use Re-read with AI on a page, or the toolbar button for every page under the threshold. Only those page images are sent. Any page can be reverted.
 
 Your decisions (renames, edits, AI pages) and the OCR result are saved in `~/Library/Application Support/Film Script OCR/`, so reopening a script is instant and picks up where you left off. Nothing is written next to the PDF unless you export.
 

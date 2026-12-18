@@ -31,12 +31,28 @@ actor PageRenderer {
 }
 
 enum AIProvider: String, CaseIterable, Identifiable, Codable {
-    case anthropic, gemini
+    case anthropic, openai, gemini
     var id: String { rawValue }
-    var title: String { self == .anthropic ? "Anthropic (Claude)" : "Google (Gemini)" }
-    var defaultModel: String { self == .anthropic ? "claude-opus-5-5" : "gemini-2.5-flash" }
+    var title: String {
+        switch self {
+        case .anthropic: "Anthropic (Claude)"
+        case .openai: "OpenAI (GPT)"
+        case .gemini: "Google (Gemini)"
+        }
+    }
+    var defaultModel: String {
+        switch self {
+        case .anthropic: "claude-opus-5-5"
+        case .openai: "gpt-6.3-astra"
+        case .gemini: "gemini-2.5-flash"
+        }
+    }
     var keyHelp: String {
-        self == .anthropic ? "Create a key at platform.claude.com → API keys." : "Create a key at aistudio.google.com → Get API key."
+        switch self {
+        case .anthropic: "Create a key at platform.claude.com → API keys."
+        case .openai: "Create a key at platform.openai.com → API keys."
+        case .gemini: "Create a key at aistudio.google.com → Get API key."
+        }
     }
 }
 
@@ -134,6 +150,18 @@ enum AIPageReader {
                     ["type": "text", "text": text],
                 ]]],
             ]
+        case .openai:
+            request = URLRequest(url: URL(string: "https://api.openai.com/v1/chat/completions")!)
+            request.setValue("Bearer \(key)", forHTTPHeaderField: "authorization")
+            body = [
+                "model": model,
+                "max_completion_tokens": 16000,
+                "reasoning_effort": "low",
+                "messages": [["role": "user", "content": [
+                    ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64,\(b64)", "detail": "high"]],
+                    ["type": "text", "text": text],
+                ]]],
+            ]
         case .gemini:
             let name = model.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? model
             request = URLRequest(url: URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(name):generateContent")!)
@@ -162,6 +190,10 @@ enum AIPageReader {
             if json["stop_reason"] as? String == "refusal" { throw AIError.message("The model declined this page.") }
             let blocks = json["content"] as? [[String: Any]] ?? []
             out = blocks.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }.joined()
+        case .openai:
+            let message = (json["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any] ?? [:]
+            if let refusal = message["refusal"] as? String, !refusal.isEmpty { throw AIError.message("The model declined this page.") }
+            out = message["content"] as? String ?? ""
         case .gemini:
             let parts = (((json["candidates"] as? [[String: Any]])?.first?["content"] as? [String: Any])?["parts"] as? [[String: Any]]) ?? []
             out = parts.compactMap { $0["text"] as? String }.joined()

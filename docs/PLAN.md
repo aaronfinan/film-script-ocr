@@ -73,7 +73,7 @@ The app shows one colour per page and lets you see what lowered the score.
 - Drop zone, then a progress bar, then a grid of page thumbnails coloured by confidence.
 - **Page view:** the scan with coloured boxes for each element type, next to the editable Fountain for that page, with uncertain and possibly missing lines highlighted.
 - **Cast and Locations tabs** before export. Export warns about unresolved suggestions but doesn't block.
-- **Settings:** API keys (Gemini and/or Claude) stored in the Keychain, plus the confidence threshold.
+- **Settings:** API keys (Claude, OpenAI or Gemini) stored in the Keychain, plus the confidence threshold.
 - **AI re-run** for one page or all pages below the threshold. Sends the page image and the end of the previous page, and gets back Fountain. Shows the estimated cost and a privacy note first, then a comparison with the local result.
 - Saves a project file so a script never has to be OCR'd twice.
 
@@ -115,7 +115,7 @@ Still open:
 
 Built as a SwiftUI target in the same package (`Sources/FilmScriptOCR`), packaged by `scripts/build-app.sh` (ad-hoc signed, opens PDFs).
 
-Done: drag and drop, progress, page grid and list with scores and a review filter, page view with line-type overlay and per-page Fountain editor, Cast tab (merge / keep separate / rename, auto-fixes, cues without dialogue), Fountain preview, export with a names-unchecked warning, report export, Settings with Keychain API keys (Anthropic Claude, Google Gemini) and review threshold, AI re-read per page or for all low pages, saved state per script.
+Done: drag and drop, progress, page grid and list with scores and a review filter, page view with line-type overlay and per-page Fountain editor, Cast tab (merge / keep separate / rename, auto-fixes, cues without dialogue), Fountain preview, export with a names-unchecked warning, report export, Settings with Keychain API keys (Anthropic Claude, OpenAI GPT, Google Gemini) and review threshold, AI re-read per page or for all low pages, saved state per script.
 
 OCR robustness: Vision's Neural Engine model sometimes fails to load ("e5rt" error), seen once in the app. Pages now retry, then fall back to CPU-only Vision (and later pages go straight to the CPU); a page that still fails is marked and scored 0 instead of stopping the script, and the result isn't cached so reopening retries.
 
